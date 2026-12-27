@@ -7,14 +7,20 @@ import {
   Leaf,
   MapPin,
   MessageSquareText,
+  Moon,
   ShieldCheck,
   Sparkles,
+  Sun,
   UtensilsCrossed,
 } from 'lucide-react';
 
 interface LandingPageProps {
+  darkMode: boolean;
+  isAuthenticated: boolean;
   onSignUp: () => void;
   onLogin: () => void;
+  onContinue: () => void;
+  onToggleTheme: () => void;
 }
 
 const features = [
@@ -38,7 +44,14 @@ const features = [
   },
 ];
 
-export const LandingPage: React.FC<LandingPageProps> = ({ onSignUp, onLogin }) => (
+export const LandingPage: React.FC<LandingPageProps> = ({
+  darkMode,
+  isAuthenticated,
+  onSignUp,
+  onLogin,
+  onContinue,
+  onToggleTheme,
+}) => (
   <div className="min-h-screen bg-[#fffdf9] text-zinc-900 dark:bg-zinc-950 dark:text-zinc-100">
     <header className="sticky top-0 z-30 border-b border-orange-100/80 bg-[#fffdf9]/90 backdrop-blur-xl dark:border-zinc-800 dark:bg-zinc-950/90">
       <div className="mx-auto flex h-[72px] max-w-7xl items-center justify-between px-5 lg:px-8">
@@ -60,18 +73,39 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onSignUp, onLogin }) =
         <div className="flex items-center gap-2 sm:gap-3">
           <button
             type="button"
-            onClick={onLogin}
-            className="rounded-xl px-3 py-2.5 text-sm font-semibold text-zinc-700 transition hover:bg-orange-50 hover:text-orange-700 dark:text-zinc-200 dark:hover:bg-zinc-800"
+            onClick={onToggleTheme}
+            title={darkMode ? 'Switch to light mode' : 'Switch to dark mode'}
+            aria-label={darkMode ? 'Switch to light mode' : 'Switch to dark mode'}
+            className="flex h-10 w-10 items-center justify-center rounded-xl border border-zinc-200 bg-white text-zinc-700 transition hover:border-orange-200 hover:text-orange-600 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:border-orange-900"
           >
-            Log in
+            {darkMode ? <Sun className="h-4 w-4 text-orange-400" /> : <Moon className="h-4 w-4" />}
           </button>
-          <button
-            type="button"
-            onClick={onSignUp}
-            className="rounded-xl bg-orange-600 px-4 py-2.5 text-sm font-bold text-white shadow-md shadow-orange-600/20 transition hover:bg-orange-700"
-          >
-            Get started
-          </button>
+          {isAuthenticated ? (
+            <button
+              type="button"
+              onClick={onContinue}
+              className="rounded-xl bg-orange-600 px-4 py-2.5 text-sm font-bold text-white shadow-md shadow-orange-600/20 transition hover:bg-orange-700"
+            >
+              Go to Genie
+            </button>
+          ) : (
+            <>
+              <button
+                type="button"
+                onClick={onLogin}
+                className="rounded-xl px-3 py-2.5 text-sm font-semibold text-zinc-700 transition hover:bg-orange-50 hover:text-orange-700 dark:text-zinc-200 dark:hover:bg-zinc-800"
+              >
+                Log in
+              </button>
+              <button
+                type="button"
+                onClick={onSignUp}
+                className="rounded-xl bg-orange-600 px-4 py-2.5 text-sm font-bold text-white shadow-md shadow-orange-600/20 transition hover:bg-orange-700"
+              >
+                Get started
+              </button>
+            </>
+          )}
         </div>
       </div>
     </header>
@@ -99,10 +133,10 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onSignUp, onLogin }) =
             <div className="mt-9 flex flex-col gap-3 sm:flex-row">
               <button
                 type="button"
-                onClick={onSignUp}
+                onClick={isAuthenticated ? onContinue : onSignUp}
                 className="group inline-flex min-h-14 items-center justify-center gap-3 rounded-2xl bg-orange-600 px-6 text-base font-bold text-white shadow-xl shadow-orange-600/20 transition hover:-translate-y-0.5 hover:bg-orange-700"
               >
-                Start ordering
+                {isAuthenticated ? 'Continue to Genie' : 'Start ordering'}
                 <ArrowRight className="h-5 w-5 transition-transform group-hover:translate-x-1" />
               </button>
               <a
@@ -238,10 +272,10 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onSignUp, onLogin }) =
               </p>
               <button
                 type="button"
-                onClick={onSignUp}
+                onClick={isAuthenticated ? onContinue : onSignUp}
                 className="mt-7 inline-flex items-center gap-2 rounded-xl bg-orange-600 px-5 py-3 text-sm font-bold text-white transition hover:bg-orange-700"
               >
-                Meet your Genie <ArrowRight className="h-4 w-4" />
+                {isAuthenticated ? 'Go to your app' : 'Meet your Genie'} <ArrowRight className="h-4 w-4" />
               </button>
             </div>
             <div className="space-y-4">
@@ -280,10 +314,10 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onSignUp, onLogin }) =
             </p>
             <button
               type="button"
-              onClick={onSignUp}
+              onClick={isAuthenticated ? onContinue : onSignUp}
               className="mt-7 inline-flex items-center gap-2 rounded-xl bg-white px-5 py-3 text-sm font-extrabold text-orange-700 shadow-lg transition hover:-translate-y-0.5 hover:bg-orange-50"
             >
-              Create your account <ArrowRight className="h-4 w-4" />
+              {isAuthenticated ? 'Continue to Twiggy Genie' : 'Create your account'} <ArrowRight className="h-4 w-4" />
             </button>
           </div>
         </div>

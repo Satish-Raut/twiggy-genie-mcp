@@ -15,6 +15,7 @@ export const App: React.FC = () => {
   const [user, setUser] = useState<UserProfile | null>(null);
   const [booting, setBooting] = useState(true);
   const [authMode, setAuthMode] = useState<'signup' | 'login' | null>(null);
+  const [showLanding, setShowLanding] = useState(false);
   const [tab, setTab] = useState<Tab>('chat');
   const [profileOpen, setProfileOpen] = useState(false);
   const [cart, setCart] = useState<CartView | null>(null);
@@ -90,11 +91,26 @@ export const App: React.FC = () => {
   const handleLogout = () => {
     setToken(null);
     setUser(null);
+    setShowLanding(false);
     setCart(null);
     setOrders([]);
     setMessages([]);
     setProfileOpen(false);
   };
+
+  const renderLandingPage = (isAuthenticated: boolean) => (
+    <LandingPage
+      darkMode={darkMode}
+      isAuthenticated={isAuthenticated}
+      onSignUp={() => setAuthMode('signup')}
+      onLogin={() => setAuthMode('login')}
+      onContinue={() => {
+        setShowLanding(false);
+        setTab('chat');
+      }}
+      onToggleTheme={() => setDarkMode((current) => !current)}
+    />
+  );
 
   if (booting) {
     return (
@@ -106,7 +122,7 @@ export const App: React.FC = () => {
 
   if (!user) {
     if (!authMode) {
-      return <LandingPage onSignUp={() => setAuthMode('signup')} onLogin={() => setAuthMode('login')} />;
+      return renderLandingPage(false);
     }
 
     return (
@@ -122,6 +138,8 @@ export const App: React.FC = () => {
     );
   }
 
+  if (showLanding) return renderLandingPage(true);
+
   const activeOrder = orders.find((o) => o.status !== 'CANCELLED' && o.status !== 'DELIVERED') || orders[0] || null;
 
   return (
@@ -129,7 +147,12 @@ export const App: React.FC = () => {
       {/* Clean Top Navbar */}
       <header className="sticky top-0 z-30 border-b border-zinc-200 bg-white/95 backdrop-blur-md">
         <div className="max-w-[1440px] mx-auto px-4 lg:px-6 h-[68px] flex items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
+          <button
+            type="button"
+            onClick={() => setShowLanding(true)}
+            aria-label="Go to Twiggy Genie home"
+            className="flex items-center gap-3 rounded-xl text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 focus-visible:ring-offset-2"
+          >
             <div className="w-10 h-10 rounded-xl bg-orange-600 flex items-center justify-center shadow-sm">
               <Flame className="w-5 h-5 text-white" />
             </div>
@@ -139,7 +162,7 @@ export const App: React.FC = () => {
               </h1>
               <p className="text-[12px] text-zinc-500 mt-0.5">{user.city}</p>
             </div>
-          </div>
+          </button>
 
           <nav className="flex items-center gap-1 bg-zinc-100 p-1 rounded-xl border border-zinc-200">
             {[
