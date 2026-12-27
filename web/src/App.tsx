@@ -5,6 +5,7 @@ import { AuthModal } from './components/AuthModal';
 import { CartPanel } from './components/CartPanel';
 import { ChatPane } from './components/ChatPane';
 import { ExploreMenu } from './components/ExploreMenu';
+import { LandingPage } from './components/LandingPage';
 import { OrderTracker } from './components/OrderTracker';
 import { ProfileDrawer } from './components/ProfileDrawer';
 
@@ -13,6 +14,7 @@ type Tab = 'chat' | 'menu' | 'orders';
 export const App: React.FC = () => {
   const [user, setUser] = useState<UserProfile | null>(null);
   const [booting, setBooting] = useState(true);
+  const [authMode, setAuthMode] = useState<'signup' | 'login' | null>(null);
   const [tab, setTab] = useState<Tab>('chat');
   const [profileOpen, setProfileOpen] = useState(false);
   const [cart, setCart] = useState<CartView | null>(null);
@@ -103,10 +105,17 @@ export const App: React.FC = () => {
   }
 
   if (!user) {
+    if (!authMode) {
+      return <LandingPage onSignUp={() => setAuthMode('signup')} onLogin={() => setAuthMode('login')} />;
+    }
+
     return (
       <AuthModal
+        initialMode={authMode}
+        onClose={() => setAuthMode(null)}
         onAuth={(u) => {
           setUser(u);
+          setAuthMode(null);
           refreshData();
         }}
       />

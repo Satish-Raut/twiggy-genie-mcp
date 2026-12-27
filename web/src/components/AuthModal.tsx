@@ -1,9 +1,11 @@
 import React, { useState } from 'react';
-import { Flame, ShieldCheck, UserCheck } from 'lucide-react';
+import { ArrowLeft, Flame, ShieldCheck, UserCheck } from 'lucide-react';
 import { ALLERGEN_OPTIONS, api, CITIES, setToken, type DietType, type UserProfile } from '../api';
 
 interface AuthModalProps {
   onAuth: (user: UserProfile) => void;
+  initialMode?: 'signup' | 'login';
+  onClose?: () => void;
 }
 
 const DIETS: Array<{ value: DietType; label: string; activeClass: string }> = [
@@ -13,8 +15,8 @@ const DIETS: Array<{ value: DietType; label: string; activeClass: string }> = [
   { value: 'nonveg', label: 'Non-Veg', activeClass: 'border-red-600 bg-red-50 text-red-800' },
 ];
 
-export const AuthModal: React.FC<AuthModalProps> = ({ onAuth }) => {
-  const [mode, setMode] = useState<'signup' | 'login'>('signup');
+export const AuthModal: React.FC<AuthModalProps> = ({ onAuth, initialMode = 'signup', onClose }) => {
+  const [mode, setMode] = useState<'signup' | 'login'>(initialMode);
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -106,6 +108,16 @@ export const AuthModal: React.FC<AuthModalProps> = ({ onAuth }) => {
 
         {/* Right Form Column */}
         <div className="md:col-span-3 p-8 bg-white">
+          {onClose && (
+            <button
+              type="button"
+              onClick={onClose}
+              className="mb-5 inline-flex items-center gap-2 text-sm font-semibold text-zinc-500 transition hover:text-orange-600"
+            >
+              <ArrowLeft className="h-4 w-4" />
+              Back to home
+            </button>
+          )}
           <div className="flex items-center justify-between mb-6">
             <h2 className="font-display text-2xl font-bold text-zinc-900">
               {mode === 'signup' ? 'Create profile' : 'Sign in'}
